@@ -3,21 +3,21 @@
 
 #include <Arduino.h>
 
-// ID định danh thiết bị
+// Device node identifiers
 #define ID_ESP32_CLASSIC 1
 #define ID_ESP32_S3      2
 
-// Loại lệnh truyền tải qua ESP-NOW
-#define CMD_SERVO_TOGGLE 1  // Điều khiển Servo từ S3 -> ESP32 Cũ
-#define CMD_SENSOR_DATA  2  // Dữ liệu SHT41 từ ESP32 Cũ -> S3
-#define CMD_IR_BUTTON    3  // Sự kiện nút ảo IR từ ESP32 Cũ -> S3
+// ESP-NOW command types
+#define CMD_SERVO_TOGGLE 1  // Servo control command from S3 -> ESP32 Classic
+#define CMD_SENSOR_DATA  2  // SHT41 telemetry from ESP32 Classic -> S3
+#define CMD_IR_BUTTON    3  // Virtual IR gesture event from ESP32 Classic -> S3
 
-// Định nghĩa mã cử chỉ IR
-#define BTN_EVENT_SINGLE 1  // Vẫy 1 lần
-#define BTN_EVENT_DOUBLE 2  // Vẫy 2 lần liên tiếp
-#define BTN_EVENT_LONG   3  // Giữ tay trước cảm biến > 1s
+// IR gesture codes
+#define BTN_EVENT_SINGLE 1  // Single hand wave
+#define BTN_EVENT_DOUBLE 2  // Double hand wave
+#define BTN_EVENT_LONG   3  // Hold hand in front of sensor (> 1 s)
 
-// Cấu trúc gói tin truyền thông
+// Lightweight telemetry & control packet
 struct SmartPacket {
   uint8_t senderID;
   uint8_t cmdType;
@@ -26,7 +26,7 @@ struct SmartPacket {
   float hum;
   bool relayWhite;
   bool relayWarm;
-  uint8_t btnAction;        // Chứa mã sự kiện nút ảo
+  uint8_t btnAction;        // Virtual gesture event code
 };
 
 #endif

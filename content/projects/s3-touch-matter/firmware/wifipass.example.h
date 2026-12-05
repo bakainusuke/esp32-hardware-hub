@@ -1,7 +1,7 @@
 #ifndef WIFIPASS_H
 #define WIFIPASS_H
 
-// Sao chép file này thành wifipass.h khi nạp code thật (wifipass.h đã được gitignore)
+// Copy this file to wifipass.h before flashing (wifipass.h is gitignored)
 #define WIFI_SSID "YOUR_WIFI_SSID"
 #define WIFI_PASS "YOUR_WIFI_PASSWORD"
 

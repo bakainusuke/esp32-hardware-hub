@@ -9,19 +9,19 @@
 #include "wifipass.example.h"
 #endif
 
-// --- CẤU HÌNH RELAY TRÊN S3 ---
+// --- Relay GPIO Configuration (ESP32-S3) ---
 #define RELAY_WHITE 9
 #define RELAY_WARM  11
 
 #define RELAY_ON   LOW
 #define RELAY_OFF  HIGH
 
-// --- CẤU HÌNH CÔNG TẮC CẢM ỨNG (GPIO 4 = TOUCH4) ---
+// --- Capacitive Touch Switch Configuration (GPIO 4 = TOUCH4) ---
 #define TOUCH_CHAN_ID     4
 #define TOUCH_THRESH_ON   4800
 #define TOUCH_THRESH_OFF  3500
-#define TOUCH_HOLD_TICKS  4     // Cần vượt ngưỡng 4 vòng loop liên tiếp (~40ms)
-#define TOUCH_COOLDOWN_MS 350   // Khoảng nghỉ tối thiểu giữa 2 lần bật/tắt
+#define TOUCH_HOLD_TICKS  4     // Require 4 consecutive loop ticks above threshold (~40 ms)
+#define TOUCH_COOLDOWN_MS 350   // Minimum debounce cooldown between consecutive toggles
 
 touch_sensor_handle_t  touchSens  = NULL;
 touch_channel_handle_t touchChan4 = NULL;
@@ -32,16 +32,16 @@ uint8_t touchHighCount = 0;
 unsigned long touchReadyTime = 0;
 unsigned long lastTouchToggleTime = 0;
 
-uint8_t targetOldEspMac[] = {0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF}; // Thay bằng MAC ESP32 Classic của bạn
+uint8_t targetOldEspMac[] = {0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF}; // Replace with your peer ESP32 Classic MAC
 
-// --- KHAI BÁO ENDPOINTS MATTER ---
+// --- Matter Endpoints ---
 MatterOnOffLight matterS3White;
 MatterOnOffLight matterS3Warm;
 MatterOnOffLight matterOldServo;
 MatterTemperatureSensor matterTemp;
 MatterHumiditySensor matterHum;
 
-// Nút Double & Long: Công tắc giữ trạng thái (Toggle)
+// Virtual Double & Long gesture endpoints (stateful toggles)
 MatterOnOffPlugin matterBtnDouble;
 MatterOnOffPlugin matterBtnLong;
 
@@ -110,14 +110,14 @@ void sendEspNow(uint8_t cmd, bool servoState) {
 bool onS3WhiteChange(bool state) {
   stateWhite = state;
   digitalWrite(RELAY_WHITE, state ? RELAY_ON : RELAY_OFF);
-  Serial.printf("[APP] Đèn White: %s\n", state ? "BẬT" : "TẮT");
+  Serial.printf("[APP] White Light: %s\n", state ? "ON" : "OFF");
   return true;
 }
 
 bool onS3WarmChange(bool state) {
   stateWarm = state;
   digitalWrite(RELAY_WARM, state ? RELAY_ON : RELAY_OFF);
-  Serial.printf("[APP] Đèn Warm: %s\n", state ? "BẬT" : "TẮT");
+  Serial.printf("[APP] Warm Light: %s\n", state ? "ON" : "OFF");
   return true;
 }
 
@@ -135,7 +135,7 @@ void toggleBothLightsFromTouch() {
     matterS3Warm.setOnOff(targetState);
   }
 
-  Serial.printf("-> [TOUCH G4] Chuyển cả 2 đèn sang: %s\n", targetState ? "BẬT" : "TẮT");
+  Serial.printf("-> [TOUCH G4] Switched both lights to: %s\n", targetState ? "ON" : "OFF");
 }
 
 void handleTouchSwitch() {
@@ -170,7 +170,7 @@ void handleTouchSwitch() {
   }
 }
 
-// Điều khiển từ Apple Home -> Gửi sang ESP cũ
+// Forward Apple Home servo state command to peer ESP32 Classic via ESP-NOW
 bool onOldServoChange(bool state) {
   if (state != currentServoPhysicalState) {
     currentServoPhysicalState = state;
@@ -179,16 +179,16 @@ bool onOldServoChange(bool state) {
   return true;
 }
 
-// Cập nhật biến trạng thái khi bấm trên App
+// Sync virtual button toggles changed from Matter App
 bool onBtnDoubleAppChange(bool state) {
   stateBtnDouble = state;
-  Serial.printf("[APP] Nút Double đổi trạng thái: %s\n", state ? "BẬT" : "TẮT");
+  Serial.printf("[APP] Double-wave button: %s\n", state ? "ON" : "OFF");
   return true;
 }
 
 bool onBtnLongAppChange(bool state) {
   stateBtnLong = state;
-  Serial.printf("[APP] Nút Long đổi trạng thái: %s\n", state ? "BẬT" : "TẮT");
+  Serial.printf("[APP] Long-hold button: %s\n", state ? "ON" : "OFF");
   return true;
 }
 
@@ -222,7 +222,7 @@ void setup() {
   pinMode(RELAY_WHITE, OUTPUT);
   pinMode(RELAY_WARM, OUTPUT);
 
-  // Khởi chạy cảm ứng sớm để vẫn bật/tắt đèn bằng tay được khi chưa có Wi-Fi
+  // Start touch sensing early so physical switching works before Wi-Fi connects
   initTouchSensor();
   touchReadyTime = millis() + 1000;
 
@@ -235,7 +235,7 @@ void setup() {
     delay(10);
   }
 
-  // 1. Khởi tạo Đèn & Servo (giữ đúng trạng thái nếu vừa bật bằng tay lúc chờ Wi-Fi)
+  // 1. Initialize Light & Servo endpoints (preserve any manual toggle during Wi-Fi wait)
   matterS3White.begin(stateWhite);
   matterS3White.onChange(onS3WhiteChange);
 
@@ -245,18 +245,18 @@ void setup() {
   matterOldServo.begin(false);
   matterOldServo.onChange(onOldServoChange);
 
-  // 2. Khởi tạo Cảm biến môi trường
+  // 2. Initialize Environment sensors
   matterTemp.begin(25.00);
   matterHum.begin(60.00);
 
-  // 3. Khởi tạo Nút Double & Long (Toggle Plug)
+  // 3. Initialize Virtual Double & Long gesture endpoints
   matterBtnDouble.begin(false);
   matterBtnDouble.onChange(onBtnDoubleAppChange);
 
   matterBtnLong.begin(false);
   matterBtnLong.onChange(onBtnLongAppChange);
 
-  // 4. Khởi chạy Matter
+  // 4. Start Matter stack
   Matter.begin();
   matterReady = true;
 
@@ -271,10 +271,10 @@ void setup() {
 }
 
 void loop() {
-  // 0. Xử lý công tắc cảm ứng vật lý (GPIO 4)
+  // 0. Poll capacitive touch switch (GPIO 4)
   handleTouchSwitch();
 
-  // 1. Xử lý sự kiện cử chỉ IR
+  // 1. Handle incoming IR gesture events
   if (hasNewButtonEvent) {
     uint8_t action = incomingButtonAction;
     hasNewButtonEvent = false;
@@ -283,29 +283,29 @@ void loop() {
       currentServoPhysicalState = !currentServoPhysicalState;
       sendEspNow(CMD_SERVO_TOGGLE, currentServoPhysicalState);
       matterOldServo.setOnOff(currentServoPhysicalState);
-      Serial.printf("-> [SERVO TOGGLE] Vẫy 1 Lần -> Đổi trạng thái: %s\n", 
-                    currentServoPhysicalState ? "BẬT" : "TẮT");
+      Serial.printf("-> [SERVO TOGGLE] Single wave -> State: %s\n", 
+                    currentServoPhysicalState ? "ON" : "OFF");
     } 
     else if (action == BTN_EVENT_DOUBLE) {
       stateBtnDouble = !stateBtnDouble;
       matterBtnDouble.setOnOff(stateBtnDouble);
-      Serial.printf("-> [TOGGLE] Nút Vẫy 2 Lần -> %s\n", stateBtnDouble ? "BẬT" : "TẮT");
+      Serial.printf("-> [TOGGLE] Double wave -> %s\n", stateBtnDouble ? "ON" : "OFF");
     } 
     else if (action == BTN_EVENT_LONG) {
       stateBtnLong = !stateBtnLong;
       matterBtnLong.setOnOff(stateBtnLong);
-      Serial.printf("-> [TOGGLE] Nút Nhấn Giữ -> %s\n", stateBtnLong ? "BẬT" : "TẮT");
+      Serial.printf("-> [TOGGLE] Long hold -> %s\n", stateBtnLong ? "ON" : "OFF");
     }
   }
 
-  // 2. Đồng bộ Servo (khi ESP cũ chủ động báo ngược lại)
+  // 2. Sync Servo state when reported back by peer ESP32 Classic
   if (hasNewServoUpdate) {
     hasNewServoUpdate = false;
     currentServoPhysicalState = incomingServoState;
     matterOldServo.setOnOff(incomingServoState);
   }
 
-  // 3. Báo cáo môi trường
+  // 3. Report temperature & humidity updates on delta or 30 s heartbeat
   if (hasNewSensorUpdate) {
     hasNewSensorUpdate = false;
     unsigned long now = millis();

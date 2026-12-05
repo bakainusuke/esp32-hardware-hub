@@ -40,18 +40,21 @@ export async function buildAllProjectZips(rootDir = process.cwd()): Promise<stri
     const profile = ProjectProfileSchema.parse(profileRaw);
 
     const filesMap = await collectFiles(firmwareDir, firmwareDir);
+    const en = profile.en;
     const pinoutLines = [
-      `# ${profile.title} (${profile.chip})`,
+      `# ${en?.title ?? profile.title} (${profile.chip})`,
       '',
       `Framework: ${profile.framework}`,
       '',
       '## Pinout',
       '| Wire | From | To | Signal | Note |',
       '| :--- | :--- | :--- | :--- | :--- |',
-      ...profile.wires.map(
-        (w) =>
-          `| ${w.label} | ${w.from.part}.${w.from.pin} | ${w.to.part}.${w.to.pin} | ${SIGNAL_LABELS[w.signalType]} | ${w.powerNote ?? w.tooltip} |`
-      ),
+      ...profile.wires.map((w) => {
+        const wEn = en?.wires?.[w.id];
+        const label = wEn?.label ?? w.label;
+        const note = wEn?.powerNote ?? w.powerNote ?? wEn?.tooltip ?? w.tooltip;
+        return `| ${label} | ${w.from.part}.${w.from.pin} | ${w.to.part}.${w.to.pin} | ${SIGNAL_LABELS[w.signalType]} | ${note} |`;
+      }),
       '',
     ];
     filesMap['PINOUT.md'] = strToU8(pinoutLines.join('\n'));
