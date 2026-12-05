@@ -1,0 +1,11 @@
+## Mục đích Schema Prototype
+
+Profile này dùng để kiểm chứng khả năng mô phỏng **linh kiện chuyển động** trong Hub trước khi thay firmware thật:
+
+- Mỗi SG90 nhận xung PWM 50 Hz (chu kỳ 20 ms), độ rộng xung `500 µs` (`0°`) đến `2500 µs` (`180°`).
+- Hai thanh trượt **Góc Servo Pan / Tilt** trong khung 3D xoay trực tiếp trục `horn` của từng servo bằng nội suy mượt `THREE.MathUtils.damp`.
+
+## Lưu ý nguồn khi chạy thật với 2 SG90
+
+- Một servo SG90 lúc khởi động hoặc kẹt trục có thể ăn dòng đỉnh **500–750 mA**. Khi hai servo quay cùng lúc, chân `VIN` qua cổng USB máy tính rất dễ sụt áp gây `Brownout detector was triggered` trên ESP32.
+- Hãy cấp `5V/2A` riêng cho thanh nguồn servo, gắn tụ hóa `470 µF` song song rail `5V–GND`, và nối **Mass chung** về chân `GND` của ESP32.

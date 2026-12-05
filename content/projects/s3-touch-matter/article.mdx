@@ -1,0 +1,11 @@
+## Kiến trúc hệ thống
+
+Firmware `esp32_s3_relay.ino` chạy trên **ESP32-S3-DevKitC-1** (Arduino Core 3.x), kết hợp điều khiển cảm ứng phần cứng, **Matter** (Apple Home / Google Home) và cầu nối **ESP-NOW** qua `SmartPacket.h`:
+
+- **Cảm ứng `GPIO 4` (`TOUCH_CHAN_ID = 4`)**: Dùng `driver/touch_sens.h` lấy chênh lệch `smooth - benchmark` với ngưỡng trễ `4800 / 3500`, lọc nhiễu `4` chu kỳ liên tiếp (`TOUCH_HOLD_TICKS`) và thời gian nghỉ `350 ms`. Khởi chạy sớm trước cả lúc kết nối Wi-Fi để luôn bật/tắt đèn vật lý ngay lập tức.
+- **2 kênh đèn Active LOW (`GPIO 9`, `GPIO 11`)**: `RELAY_WHITE` (`GPIO 9`) và `RELAY_WARM` (`GPIO 11`) đồng bộ 2 chiều với `matterS3White` và `matterS3Warm`. Chạm miếng đồng sẽ đảo đồng thời cả 2 đèn qua `toggleBothLightsFromTouch()`.
+- **Cầu nối ESP-NOW (`SmartPacket.h`)**: Đồng bộ trạng thái Servo (`matterOldServo`), dữ liệu cảm biến SHT41 (`matterTemp`, `matterHum`), và cử chỉ IR (`BTN_EVENT_SINGLE/DOUBLE/LONG`) từ node ESP32 Classic.
+
+## Lưu ý nạp code & bảo mật
+
+- Thông tin Wi-Fi thật không đưa lên repo công khai: dùng cơ chế `#if __has_include("wifipass.h")` fallback sang `wifipass.example.h`. Khi nạp từ gói `.zip`, sao chép `wifipass.example.h` thành `wifipass.h` và điền `WIFI_SSID` / `WIFI_PASS` của bạn.

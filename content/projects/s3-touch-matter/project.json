@@ -1,0 +1,157 @@
+{
+  "slug": "s3-touch-matter",
+  "title": "ESP32-S3 Touch + Matter Dual Light",
+  "summary": "Điều khiển Relay 2 đèn White (GPIO 9) / Warm (GPIO 11) bằng miếng đồng cảm ứng ẩn (GPIO 4 · driver/touch_sens.h), đồng bộ 2 chiều Matter & cầu nối ESP-NOW.",
+  "chip": "ESP32-S3",
+  "framework": "Arduino Core 3.x · Matter + ESP-NOW",
+  "tags": ["ESP32-S3", "Matter", "Touch", "ESP-NOW"],
+  "status": "ready",
+  "parts": [
+    {
+      "instanceId": "devkit",
+      "partId": "esp32-s3-devkit",
+      "label": "ESP32-S3-DevKitC-1",
+      "positionMm": [-32, 0, 0],
+      "rotationDeg": [0, 0, 0]
+    },
+    {
+      "instanceId": "relay",
+      "partId": "relay-2ch-5v",
+      "label": "Relay 2 Kênh 5V",
+      "positionMm": [32, 0, -12],
+      "rotationDeg": [0, 0, 0]
+    },
+    {
+      "instanceId": "touch-pad",
+      "partId": "copper-touch-pad",
+      "label": "Miếng đồng cảm ứng",
+      "positionMm": [32, 0, 28],
+      "rotationDeg": [0, 0, 0]
+    }
+  ],
+  "wires": [
+    {
+      "id": "touch-gpio4",
+      "label": "Cảm ứng điện dung (TOUCH4)",
+      "from": { "part": "devkit", "pin": "GPIO4" },
+      "to": { "part": "touch-pad", "pin": "PAD" },
+      "signalType": "touch",
+      "color": "#8B5CF6",
+      "tooltip": "GPIO 4 đọc delta smooth-benchmark qua driver/touch_sens.h (4800/3500) để bật tắt cả 2 đèn.",
+      "codeRefs": [
+        { "file": "esp32_s3_relay.ino", "match": { "type": "symbol", "value": "TOUCH_CHAN_ID" } },
+        { "file": "esp32_s3_relay.ino", "match": { "type": "symbol", "value": "toggleBothLightsFromTouch" } }
+      ]
+    },
+    {
+      "id": "relay-white",
+      "label": "Relay Đèn White (GPIO 9)",
+      "from": { "part": "devkit", "pin": "GPIO9" },
+      "to": { "part": "relay", "pin": "IN1" },
+      "signalType": "gpio",
+      "color": "#0EA5E9",
+      "tooltip": "GPIO 9 điều khiển Relay Đèn White (Active LOW), đồng bộ với matterS3White.",
+      "codeRefs": [
+        { "file": "esp32_s3_relay.ino", "match": { "type": "symbol", "value": "RELAY_WHITE" } },
+        { "file": "esp32_s3_relay.ino", "match": { "type": "symbol", "value": "onS3WhiteChange" } }
+      ]
+    },
+    {
+      "id": "relay-warm",
+      "label": "Relay Đèn Warm (GPIO 11)",
+      "from": { "part": "devkit", "pin": "GPIO11" },
+      "to": { "part": "relay", "pin": "IN2" },
+      "signalType": "gpio",
+      "color": "#F59E0B",
+      "tooltip": "GPIO 11 điều khiển Relay Đèn Warm (Active LOW), đồng bộ với matterS3Warm.",
+      "codeRefs": [
+        { "file": "esp32_s3_relay.ino", "match": { "type": "symbol", "value": "RELAY_WARM" } },
+        { "file": "esp32_s3_relay.ino", "match": { "type": "symbol", "value": "onS3WarmChange" } }
+      ]
+    },
+    {
+      "id": "pwr-5v",
+      "label": "Nguồn 5V cuộn hút Relay",
+      "from": { "part": "devkit", "pin": "5V" },
+      "to": { "part": "relay", "pin": "VCC" },
+      "signalType": "5v",
+      "tooltip": "Cấp nguồn 5V từ chân VBUS của ESP32-S3 cho cuộn hút Relay 2 kênh.",
+      "powerNote": "Lấy 5V từ VBUS để đủ áp hút relay 5V; tách nguồn ngoài nếu đóng tải nặng liên tục."
+    },
+    {
+      "id": "pwr-gnd",
+      "label": "Mass chung (GND)",
+      "from": { "part": "devkit", "pin": "GND" },
+      "to": { "part": "relay", "pin": "GND" },
+      "signalType": "gnd",
+      "tooltip": "Mass chung giữa ESP32-S3 và module Relay 2 kênh.",
+      "powerNote": "Nối chung GND giúp mức logic kích Active LOW trên IN1/IN2 ổn định."
+    }
+  ],
+  "interactions": [
+    {
+      "id": "sim-touch-both",
+      "kind": "toggle",
+      "label": "Touch G4",
+      "target": { "part": "relay", "prop": "ch1" },
+      "alsoTargets": [{ "part": "relay", "prop": "ch2" }],
+      "triggerPart": "touch-pad",
+      "activeLabel": "ON",
+      "inactiveLabel": "OFF"
+    },
+    {
+      "id": "sim-relay-white",
+      "kind": "toggle",
+      "label": "Đèn White (G9)",
+      "target": { "part": "relay", "prop": "ch1" },
+      "activeLabel": "ON",
+      "inactiveLabel": "OFF"
+    },
+    {
+      "id": "sim-relay-warm",
+      "kind": "toggle",
+      "label": "Đèn Warm (G11)",
+      "target": { "part": "relay", "prop": "ch2" },
+      "activeLabel": "ON",
+      "inactiveLabel": "OFF"
+    }
+  ],
+  "en": {
+    "title": "ESP32-S3 Touch + Matter Dual Light",
+    "summary": "Controls a 2-channel relay for White (GPIO 9) and Warm (GPIO 11) lights via a hidden copper capacitive touch pad (GPIO 4 · driver/touch_sens.h), synced bidirectionally with Matter & ESP-NOW.",
+    "parts": {
+      "devkit": "ESP32-S3-DevKitC-1",
+      "relay": "2-Ch 5V Relay",
+      "touch-pad": "Copper Touch Pad"
+    },
+    "wires": {
+      "touch-gpio4": {
+        "label": "Capacitive Touch (TOUCH4)",
+        "tooltip": "GPIO 4 reads smooth-benchmark delta via driver/touch_sens.h (4800/3500) to toggle both lights."
+      },
+      "relay-white": {
+        "label": "White Light Relay (GPIO 9)",
+        "tooltip": "GPIO 9 drives the White Light relay (Active LOW), synced with matterS3White."
+      },
+      "relay-warm": {
+        "label": "Warm Light Relay (GPIO 11)",
+        "tooltip": "GPIO 11 drives the Warm Light relay (Active LOW), synced with matterS3Warm."
+      },
+      "pwr-5v": {
+        "label": "5V Relay Coil Supply",
+        "tooltip": "Feeds 5V from ESP32-S3 VBUS to the 2-channel relay coil rail.",
+        "powerNote": "Tap 5V from VBUS for 5V relay coils; use an external 5V PSU under heavy continuous loads."
+      },
+      "pwr-gnd": {
+        "label": "Common Ground (GND)",
+        "tooltip": "Shared ground between ESP32-S3 and the 2-channel relay module.",
+        "powerNote": "Common GND ensures reliable Active-LOW logic switching on IN1/IN2."
+      }
+    },
+    "interactions": {
+      "sim-touch-both": "Touch G4",
+      "sim-relay-white": "White Light (G9)",
+      "sim-relay-warm": "Warm Light (G11)"
+    }
+  }
+}

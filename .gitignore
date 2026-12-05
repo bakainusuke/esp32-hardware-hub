@@ -1,0 +1,30 @@
+# Dependencies & Build
+node_modules/
+.next/
+out/
+dist/
+next-env.d.ts
+*.tsbuildinfo
+.wrangler/
+
+# Generated downloads (built in prebuild)
+public/downloads/*.zip
+
+# Graphify local knowledge graph cache
+graphify-out/
+.agent/
+
+# OS & Env
+.DS_Store
+*.pem
+.env*
+
+# Firmware secrets & build artifacts (never commit real Wi-Fi credentials or SDK builds)
+**/firmware/**/wifipass.h
+**/firmware/**/secrets.h
+**/firmware/**/credentials.h
+**/firmware/**/sdkconfig
+**/firmware/**/sdkconfig.old
+**/firmware/**/build/
+**/firmware/**/managed_components/
+!**/firmware/**/*.example.h

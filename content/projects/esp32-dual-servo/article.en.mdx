@@ -1,0 +1,11 @@
+## Prototype Schema Overview
+
+This profile demonstrates real-time **moving actuator** simulation in the 3D Studio before swapping in final firmware:
+
+- Each SG90 servo expects a 50 Hz PWM signal (20 ms period) with pulse widths from `500 µs` (`0°`) to `2500 µs` (`180°`).
+- Both **Pan / Tilt Angle** sliders in the bottom Liquid Glass dock smoothly rotate each servo horn via `THREE.MathUtils.damp`.
+
+## Power Notes for Dual SG90
+
+- A single SG90 can draw **500–750 mA** peak current on startup or stall. Driving two servos simultaneously from a USB port often triggers an ESP32 `Brownout detector` reset.
+- Use a dedicated `5V/2A` power rail with a `470 µF` decoupling capacitor and connect a **common Ground (`GND`)** back to the ESP32 DevKit.

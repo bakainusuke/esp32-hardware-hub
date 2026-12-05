@@ -1,0 +1,11 @@
+## System Architecture
+
+`esp32_s3_relay.ino` runs on **ESP32-S3-DevKitC-1** (Arduino Core 3.x), combining capacitive touch sensing, **Matter** smart-home endpoints (Apple Home / Google Home), and an **ESP-NOW** bridge via `SmartPacket.h`:
+
+- **Capacitive Touch `GPIO 4` (`TOUCH_CHAN_ID = 4`)**: Uses `driver/touch_sens.h` to read `smooth - benchmark` deltas with hysteresis thresholds `4800 / 3500`, `4`-tick debounce (`TOUCH_HOLD_TICKS`), and `350 ms` cooldown. Initialized before Wi-Fi connects so physical touch control always works offline.
+- **Dual Active-LOW Lights (`GPIO 9`, `GPIO 11`)**: `RELAY_WHITE` (`GPIO 9`) and `RELAY_WARM` (`GPIO 11`) sync bidirectionally with `matterS3White` and `matterS3Warm`. Tapping the copper pad toggles both lights via `toggleBothLightsFromTouch()`.
+- **ESP-NOW Bridge (`SmartPacket.h`)**: Mirrors remote Servo state (`matterOldServo`), SHT41 environment readings (`matterTemp`, `matterHum`), and IR gesture toggles (`BTN_EVENT_SINGLE/DOUBLE/LONG`) from the ESP32 Classic node.
+
+## Flashing & Security Notes
+
+- Real Wi-Fi credentials are excluded from the public repository using `#if __has_include("wifipass.h")` with a safe fallback to `wifipass.example.h`. After downloading the `.zip`, copy `wifipass.example.h` to `wifipass.h` and fill in your `WIFI_SSID` and `WIFI_PASS`.

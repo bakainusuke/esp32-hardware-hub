@@ -1,0 +1,165 @@
+{
+  "slug": "esp32-dual-servo",
+  "title": "ESP32 Classic Dual Servo SG90 (Pan / Tilt)",
+  "summary": "Điều khiển 2 servo SG90 độc lập bằng xung PWM 50 Hz (LEDC 14-bit) trên ESP32 DevKit V1, minh họa kiến trúc mô phỏng chuyển động quay cánh servo theo thời gian thực.",
+  "chip": "ESP32 Classic",
+  "framework": "ESP-IDF (LEDC PWM)",
+  "tags": ["ESP32 Classic", "Servo SG90", "PWM", "Motion"],
+  "status": "prototype",
+  "parts": [
+    {
+      "instanceId": "devkit",
+      "partId": "esp32-devkit-v1",
+      "label": "ESP32 DevKit V1",
+      "positionMm": [-32, 0, 0],
+      "rotationDeg": [0, 0, 0]
+    },
+    {
+      "instanceId": "servo-pan",
+      "partId": "servo-sg90",
+      "label": "Servo Pan (Trái)",
+      "positionMm": [32, 0, -20],
+      "rotationDeg": [0, -90, 0]
+    },
+    {
+      "instanceId": "servo-tilt",
+      "partId": "servo-sg90",
+      "label": "Servo Tilt (Phải)",
+      "positionMm": [32, 0, 20],
+      "rotationDeg": [0, -90, 0]
+    }
+  ],
+  "wires": [
+    {
+      "id": "pwm-pan",
+      "label": "Tín hiệu PWM Servo Pan",
+      "from": { "part": "devkit", "pin": "GPIO18" },
+      "to": { "part": "servo-pan", "pin": "PWM" },
+      "signalType": "pwm",
+      "color": "#EAB308",
+      "tooltip": "GPIO 18 xuất xung PWM 50 Hz (500–2500 µs) điều khiển góc quay 0°–180° cho Servo Pan.",
+      "codeRefs": [
+        { "file": "main/servo_pins.h", "match": { "type": "symbol", "value": "SERVO_PAN_GPIO" } },
+        { "file": "main/app_main.cpp", "match": { "type": "symbol", "value": "SERVO_PAN_CHANNEL" } }
+      ]
+    },
+    {
+      "id": "pwm-tilt",
+      "label": "Tín hiệu PWM Servo Tilt",
+      "from": { "part": "devkit", "pin": "GPIO19" },
+      "to": { "part": "servo-tilt", "pin": "PWM" },
+      "signalType": "pwm",
+      "color": "#F59E0B",
+      "tooltip": "GPIO 19 xuất xung PWM 50 Hz kênh LEDC thứ 2 cho Servo Tilt.",
+      "codeRefs": [
+        { "file": "main/servo_pins.h", "match": { "type": "symbol", "value": "SERVO_TILT_GPIO" } },
+        { "file": "main/app_main.cpp", "match": { "type": "symbol", "value": "SERVO_TILT_CHANNEL" } }
+      ]
+    },
+    {
+      "id": "pwr-5v-pan",
+      "label": "Nguồn 5V Servo Pan",
+      "from": { "part": "devkit", "pin": "VIN" },
+      "to": { "part": "servo-pan", "pin": "VCC" },
+      "signalType": "5v",
+      "tooltip": "Cấp 5V cho Servo Pan (dây đỏ SG90).",
+      "powerNote": "Với 2 servo SG90 quay đồng thời, khuyến nghị cấp từ nguồn 5V/2A ngoài + tụ 470µF tránh reset ESP32."
+    },
+    {
+      "id": "pwr-5v-tilt",
+      "label": "Nguồn 5V Servo Tilt",
+      "from": { "part": "devkit", "pin": "VIN" },
+      "to": { "part": "servo-tilt", "pin": "VCC" },
+      "signalType": "5v",
+      "tooltip": "Cấp 5V cho Servo Tilt (dây đỏ SG90).",
+      "powerNote": "Dùng chung rail 5V ổn định; không lấy 5V từ cổng USB laptop yếu khi servo kẹt tải."
+    },
+    {
+      "id": "pwr-gnd-pan",
+      "label": "Mass Servo Pan",
+      "from": { "part": "devkit", "pin": "GND" },
+      "to": { "part": "servo-pan", "pin": "GND" },
+      "signalType": "gnd",
+      "tooltip": "Mass chung Servo Pan (dây nâu SG90).",
+      "powerNote": "Bắt buộc nối chung GND với nguồn ngoài (nếu có) để tín hiệu PWM không bị trôi."
+    },
+    {
+      "id": "pwr-gnd-tilt",
+      "label": "Mass Servo Tilt",
+      "from": { "part": "devkit", "pin": "GND_2" },
+      "to": { "part": "servo-tilt", "pin": "GND" },
+      "signalType": "gnd",
+      "tooltip": "Mass chung Servo Tilt nối về GND thứ 2 trên ESP32 DevKit.",
+      "powerNote": "Đảm bảo tiếp xúc chắc để giảm nhiễu rung giật ở góc nghỉ."
+    }
+  ],
+  "interactions": [
+    {
+      "id": "slider-pan",
+      "kind": "slider",
+      "label": "Góc Servo Pan",
+      "min": 0,
+      "max": 180,
+      "step": 1,
+      "default": 90,
+      "unit": "°",
+      "presets": [0, 45, 90, 135, 180],
+      "target": { "part": "servo-pan", "prop": "angle" }
+    },
+    {
+      "id": "slider-tilt",
+      "kind": "slider",
+      "label": "Góc Servo Tilt",
+      "min": 0,
+      "max": 180,
+      "step": 1,
+      "default": 45,
+      "unit": "°",
+      "presets": [0, 45, 90, 135, 180],
+      "target": { "part": "servo-tilt", "prop": "angle" }
+    }
+  ],
+  "en": {
+    "title": "ESP32 Classic Dual Servo SG90 (Pan / Tilt)",
+    "summary": "Drives 2 independent SG90 micro servos using 50 Hz LEDC 14-bit PWM on ESP32 DevKit V1, showcasing real-time 3D motion simulation.",
+    "parts": {
+      "devkit": "ESP32 DevKit V1",
+      "servo-pan": "Pan Servo (Left)",
+      "servo-tilt": "Tilt Servo (Right)"
+    },
+    "wires": {
+      "pwm-pan": {
+        "label": "Pan Servo PWM Signal",
+        "tooltip": "GPIO 18 outputs 50 Hz PWM (500–2500 µs) for 0°–180° Pan rotation."
+      },
+      "pwm-tilt": {
+        "label": "Tilt Servo PWM Signal",
+        "tooltip": "GPIO 19 outputs the second 50 Hz LEDC PWM channel for Tilt rotation."
+      },
+      "pwr-5v-pan": {
+        "label": "Pan Servo 5V Power",
+        "tooltip": "5V supply for Pan Servo (SG90 red wire).",
+        "powerNote": "For 2 SG90 servos moving together, use an external 5V/2A supply + 470µF capacitor to prevent ESP32 brownout."
+      },
+      "pwr-5v-tilt": {
+        "label": "Tilt Servo 5V Power",
+        "tooltip": "5V supply for Tilt Servo (SG90 red wire).",
+        "powerNote": "Share a stable 5V rail; avoid weak laptop USB ports when servos are loaded."
+      },
+      "pwr-gnd-pan": {
+        "label": "Pan Servo Ground",
+        "tooltip": "Common ground for Pan Servo (SG90 brown wire).",
+        "powerNote": "Must share GND with any external 5V PSU so 50 Hz PWM has a valid 0V reference."
+      },
+      "pwr-gnd-tilt": {
+        "label": "Tilt Servo Ground",
+        "tooltip": "Common ground for Tilt Servo wired to the second GND pin on ESP32 DevKit.",
+        "powerNote": "Ensure solid contact to eliminate idle jitter."
+      }
+    },
+    "interactions": {
+      "slider-pan": "Pan Angle",
+      "slider-tilt": "Tilt Angle"
+    }
+  }
+}

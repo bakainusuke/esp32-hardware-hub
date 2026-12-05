@@ -1,0 +1,39 @@
+{
+  "name": "esp32-hardware-hub",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm run build:zips && next dev",
+    "prebuild": "npm run validate:projects && npm run build:zips",
+    "build": "next build",
+    "start": "next start",
+    "validate:projects": "tsx scripts/validate-projects.ts",
+    "build:zips": "tsx scripts/build-zips.ts",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "fflate": "^0.8.3",
+    "lucide-react": "^0.511.0",
+    "next": "^16.5.0",
+    "next-mdx-remote": "^6.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "shiki": "^4.6.0",
+    "three": "^0.175.0",
+    "zod": "^3.25.0",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/three": "^0.175.0",
+    "tailwindcss": "^4.1.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.8.3"
+  }
+}
