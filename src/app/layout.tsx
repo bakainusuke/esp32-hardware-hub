@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import './globals.css';
 
-const SITE_URL = 'https://esp32-hardware-hub.bakainusuke.workers.dev';
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ?? 'https://bakainusuke.github.io/esp32-hardware-hub'
+).replace(/\/+$/, '');
 const OG_IMAGE_URL = `${SITE_URL}/og-preview.png`;
 
 export const metadata: Metadata = {

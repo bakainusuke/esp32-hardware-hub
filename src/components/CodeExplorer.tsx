@@ -175,7 +175,7 @@ export function CodeExplorer({ slug, files, wires, open, onClose }: CodeExplorer
           </button>
 
           <a
-            href={`/downloads/${slug}.zip`}
+            href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/downloads/${slug}.zip`}
             download={`${slug}-firmware.zip`}
             title={t.downloadZip}
             className="inline-flex h-7 items-center gap-1 rounded-full bg-[#007AFF] px-2.5 font-mono text-[11px] font-medium text-white shadow-[0_3px_10px_rgba(0,122,255,0.28)] transition hover:bg-[#0066DD]"

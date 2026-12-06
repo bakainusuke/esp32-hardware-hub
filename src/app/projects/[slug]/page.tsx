@@ -18,14 +18,17 @@ export async function generateMetadata({
   const projects = await loadAllStudioProjects();
   const match = projects.find((p) => p.profile.slug === slug);
   if (!match) return { title: 'Project Not Found' };
-  const ogImageUrl = 'https://esp32-hardware-hub.bakainusuke.workers.dev/og-preview.png';
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL ?? 'https://bakainusuke.github.io/esp32-hardware-hub'
+  ).replace(/\/+$/, '');
+  const ogImageUrl = `${siteUrl}/og-preview.png`;
   const title = `${match.profile.title} | ESP32 Spatial Studio`;
   return {
     title,
     description: match.profile.summary,
     openGraph: {
       type: 'website',
-      url: `https://esp32-hardware-hub.bakainusuke.workers.dev/projects/${slug}`,
+      url: `${siteUrl}/projects/${slug}/`,
       title,
       description: match.profile.summary,
       images: [

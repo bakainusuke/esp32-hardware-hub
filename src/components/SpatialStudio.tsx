@@ -31,6 +31,7 @@ interface SpatialStudioProps {
 }
 
 const LOCALE_STORAGE_KEY = 'esp32-studio-locale';
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
 export function SpatialStudio({
   projects,
@@ -117,7 +118,7 @@ export function SpatialStudio({
   const handleSelectProject = (slug: string) => {
     setActiveSlug(slug);
     if (typeof window !== 'undefined') {
-      window.history.pushState(null, '', `/projects/${slug}`);
+      window.history.pushState(null, '', `${BASE_PATH}/projects/${slug}/`);
       if (window.innerWidth < 1024) {
         setLeftOpen(false);
       }
@@ -226,7 +227,7 @@ export function SpatialStudio({
           </button>
 
           <a
-            href={`/downloads/${activeProject.profile.slug}.zip`}
+            href={`${BASE_PATH}/downloads/${activeProject.profile.slug}.zip`}
             download={`${activeProject.profile.slug}-firmware.zip`}
             title={t.downloadZip}
             className="inline-flex h-8 items-center gap-1 rounded-full bg-[#007AFF] px-2.5 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(0,122,255,0.3)] transition hover:bg-[#0066DD]"
