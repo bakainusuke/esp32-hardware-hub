@@ -1,10 +1,37 @@
 import type { Metadata } from 'next';
 import './globals.css';
 
+const SITE_URL = 'https://esp32-hardware-hub.bakainusuke.workers.dev';
+const OG_IMAGE_URL = `${SITE_URL}/og-preview.png`;
+
 export const metadata: Metadata = {
-  title: 'ESP32 Hardware Showcase Hub | 3D Spatial Studio',
+  metadataBase: new URL(SITE_URL),
+  title: '3D ESP32 Hardware Hub — Interactive Wiring & Firmware',
   description:
-    'Interactive 3D ESP32 hardware showcase with bidirectional wire-to-code sync, schematic pinout tables, and clean downloadable firmware.',
+    'Interactive 3D wiring, GPIO simulation, pinouts, and C++ firmware (ESP-NOW, Matter) for ESP32 smart home builds.',
+  openGraph: {
+    type: 'website',
+    url: `${SITE_URL}/`,
+    title: '3D ESP32 Hardware Hub — Interactive Wiring & Firmware',
+    description:
+      'Interactive 3D wiring, GPIO simulation, pinouts, and C++ firmware (ESP-NOW, Matter) for ESP32 smart home builds.',
+    images: [
+      {
+        url: OG_IMAGE_URL,
+        width: 1200,
+        height: 630,
+        alt: '3D ESP32 Hardware Hub — Interactive Wiring & Firmware',
+        type: 'image/png',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: '3D ESP32 Hardware Hub — Interactive Wiring & Firmware',
+    description:
+      'Interactive 3D wiring, GPIO simulation, pinouts, and C++ firmware (ESP-NOW, Matter) for ESP32 smart home builds.',
+    images: [OG_IMAGE_URL],
+  },
 };
 
 export default function RootLayout({
